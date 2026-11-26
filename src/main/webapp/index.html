@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <meta name="description" content="Panel de gestión de inventario y catálogo de TechStore.">
+    <title>TechStore | Gestión inteligente</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="#inicio" aria-label="TechStore, inicio" data-nav-link="inicio">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40"><path d="M22.8 3 8.5 22h9.2L16.3 37 31.5 17h-9.4L22.8 3Z"/></svg>
+            </span>
+            <span class="brand-name">tech<span>store</span><small>GESTIÓN INTELIGENTE</small></span>
+        </a>
+
+        <p class="nav-caption">MENÚ PRINCIPAL</p>
+        <nav class="main-nav">
+            <button class="nav-link is-active" type="button" data-page-link="inicio" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Inicio</span>
+            </button>
+            <button class="nav-link" type="button" data-page-link="productos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span>Productos</span>
+            </button>
+            <button class="nav-link" type="button" data-page-link="categorias">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Categorías</span>
+            </button>
+            <button class="nav-link" type="button" data-page-link="proveedores">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg><span>Proveedores</span>
+            </button>
+            <button class="nav-link" type="button" data-page-link="inventario">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-6"/><path d="M17 7h3v3"/></svg><span>Inventario</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="connection-card">
+                <span class="connection-dot" id="connection-dot"></span>
+                <span><strong id="connection-label">Conectando API</strong><small>Backend TechStore</small></span>
+            </div>
+            <p class="sidebar-version">TechStore · Panel de control</p>
+        </div>
+    </aside>
+
+    <div class="main-column">
+        <header class="topbar">
+            <div class="breadcrumb"><span>TechStore</span><span class="breadcrumb-separator">/</span><strong id="page-heading">Inicio</strong></div>
+            <div class="topbar-right"><span class="today-label" id="today-label"></span><span class="avatar" aria-label="Administración">TS</span></div>
+        </header>
+
+        <main class="content-area">
+            <section class="page is-visible" id="page-inicio" data-page="inicio">
+                <div class="welcome-banner">
+                    <div class="welcome-copy">
+                        <span class="eyebrow">PANEL DE CONTROL</span>
+                        <h1>Todo tu inventario,<br><span>en un solo lugar.</span></h1>
+                        <p>Bienvenido a TechStore. Aquí tienes el estado actual de tu tienda.</p>
+                        <button class="button button-primary" type="button" data-open-page="productos">Explorar productos <span aria-hidden="true">↗</span></button>
+                    </div>
+                    <div class="welcome-art" aria-hidden="true">
+                        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+                        <div class="art-screen"><div class="screen-top"><i></i><i></i><i></i></div><div class="screen-chart"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+                        <div class="art-chip">✦ <span>TECH</span></div>
+                    </div>
+                </div>
+
+                <div class="stats-grid" aria-live="polite">
+                    <article class="stat-card"><span class="stat-icon blue-icon" aria-hidden="true">▣</span><span class="stat-label">Productos totales</span><strong id="stat-products">—</strong><small>En el catálogo</small></article>
+                    <article class="stat-card"><span class="stat-icon violet-icon" aria-hidden="true">▦</span><span class="stat-label">Categorías</span><strong id="stat-categories">—</strong><small>Tipos de producto</small></article>
+                    <article class="stat-card"><span class="stat-icon cyan-icon" aria-hidden="true">♧</span><span class="stat-label">Proveedores</span><strong id="stat-suppliers">—</strong><small>Socios registrados</small></article>
+                    <article class="stat-card stat-card-alert"><span class="stat-icon orange-icon" aria-hidden="true">!</span><span class="stat-label">Stock bajo</span><strong id="stat-low-stock">—</strong><small>5 unidades o menos</small></article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="panel low-stock-panel">
+                        <div class="panel-heading"><div><span class="eyebrow">ATENCIÓN</span><h2>Necesitan reposición</h2></div><button class="text-button" type="button" data-open-page="inventario">Ver inventario <span aria-hidden="true">→</span></button></div>
+                        <div id="low-stock-list" class="low-stock-list"><div class="inline-loading"><span class="spinner"></span> Cargando inventario…</div></div>
+                    </section>
+                    <section class="panel category-panel">
+                        <div class="panel-heading"><div><span class="eyebrow">CATÁLOGO</span><h2>Productos por categoría</h2></div><span class="panel-symbol" aria-hidden="true">◫</span></div>
+                        <div id="category-summary" class="category-summary"><div class="inline-loading"><span class="spinner"></span> Cargando categorías…</div></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page" id="page-productos" data-page="productos" hidden>
+                <div class="page-title-row"><div><span class="eyebrow">CATÁLOGO</span><h1>Productos</h1><p>Administra los productos y sus proveedores.</p></div><button class="button button-primary" id="add-product-button" type="button"><span class="button-plus" aria-hidden="true">+</span> Añadir producto</button></div>
+                <div class="toolbar panel">
+                    <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="visually-hidden">Buscar productos</span><input id="product-search" type="search" maxlength="100" placeholder="Buscar por nombre, código o descripción…"></label>
+                    <label class="select-wrap"><span class="visually-hidden">Filtrar por categoría</span><select id="product-category-filter"><option value="">Todas las categorías</option></select></label>
+                    <span class="result-count" id="product-count">— productos</span>
+                </div>
+                <div class="product-grid" id="product-grid" aria-live="polite"><div class="inline-loading"><span class="spinner"></span> Cargando productos…</div></div>
+            </section>
+
+            <section class="page" id="page-categorias" data-page="categorias" hidden>
+                <div class="page-title-row"><div><span class="eyebrow">ORGANIZACIÓN</span><h1>Categorías</h1><p>Clasifica el catálogo para encontrarlo más fácilmente.</p></div><button class="button button-primary" id="add-category-button" type="button"><span class="button-plus" aria-hidden="true">+</span> Añadir categoría</button></div>
+                <div class="category-grid" id="category-grid" aria-live="polite"><div class="inline-loading"><span class="spinner"></span> Cargando categorías…</div></div>
+            </section>
+
+            <section class="page" id="page-proveedores" data-page="proveedores" hidden>
+                <div class="page-title-row"><div><span class="eyebrow">SOCIOS COMERCIALES</span><h1>Proveedores</h1><p>Gestiona tus contactos y relaciones comerciales.</p></div><button class="button button-primary" id="add-supplier-button" type="button"><span class="button-plus" aria-hidden="true">+</span> Añadir proveedor</button></div>
+                <div class="supplier-grid" id="supplier-grid" aria-live="polite"><div class="inline-loading"><span class="spinner"></span> Cargando proveedores…</div></div>
+            </section>
+
+            <section class="page" id="page-inventario" data-page="inventario" hidden>
+                <div class="page-title-row"><div><span class="eyebrow">CONTROL DE EXISTENCIAS</span><h1>Inventario</h1><p>Actualiza unidades y consulta la disponibilidad.</p></div><div class="inventory-legend"><span><i class="status-dot status-ok"></i> Disponible</span><span><i class="status-dot status-low"></i> Stock bajo</span><span><i class="status-dot status-out"></i> Agotado</span></div></div>
+                <section class="panel inventory-panel">
+                    <div class="inventory-header"><div><h2>Existencias actuales</h2><p id="inventory-count">— productos</p></div><label class="search-box inventory-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="visually-hidden">Buscar en inventario</span><input id="inventory-search" type="search" maxlength="100" placeholder="Buscar producto…"></label></div>
+                    <div class="table-scroll"><table class="inventory-table"><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Disponibilidad</th><th>Unidades</th><th><span class="visually-hidden">Actualizar stock</span></th></tr></thead><tbody id="inventory-body"><tr><td colspan="6"><div class="inline-loading"><span class="spinner"></span> Cargando inventario…</div></td></tr></tbody></table></div>
+                </section>
+            </section>
+        </main>
+        <footer class="app-footer"><span>© <span id="current-year"></span> TechStore</span><span>Gestión de tienda informática</span></footer>
+    </div>
+</div>
+
+<dialog class="form-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+    <form class="dialog-form" id="product-form">
+        <div class="dialog-heading"><div><span class="eyebrow">CATÁLOGO</span><h2 id="product-dialog-title">Añadir producto</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog="product-dialog" aria-label="Cerrar">×</button></div>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+            <label class="form-field"><span>Código <b>*</b></span><input name="codigo" maxlength="40" required autocomplete="off" placeholder="Ej. PC-003"></label>
+            <label class="form-field"><span>Nombre <b>*</b></span><input name="nombre" maxlength="160" required autocomplete="off" placeholder="Nombre del producto"></label>
+            <label class="form-field form-field-wide"><span>Descripción</span><textarea name="descripcion" maxlength="1000" rows="3" placeholder="Detalles del producto"></textarea></label>
+            <label class="form-field"><span>Precio (€) <b>*</b></span><input name="precio" type="number" min="0" max="99999999.99" step="0.01" required placeholder="0,00"></label>
+            <label class="form-field"><span>Stock inicial <b>*</b></span><input name="stock" type="number" min="0" max="2147483647" step="1" required value="0"></label>
+            <label class="form-field form-field-wide"><span>Categoría <b>*</b></span><select name="categoriaId" required><option value="">Selecciona una categoría</option></select></label>
+            <fieldset class="form-field form-field-wide provider-fieldset"><legend>Proveedores</legend><div class="checkbox-list" id="product-provider-options"><span class="field-hint">No hay proveedores registrados.</span></div></fieldset>
+        </div>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog="product-dialog">Cancelar</button><button class="button button-primary" type="submit" id="save-product-button">Guardar producto</button></div>
+    </form>
+</dialog>
+
+<dialog class="form-dialog compact-dialog" id="category-dialog" aria-labelledby="category-dialog-title">
+    <form class="dialog-form" id="category-form">
+        <div class="dialog-heading"><div><span class="eyebrow">ORGANIZACIÓN</span><h2 id="category-dialog-title">Añadir categoría</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog="category-dialog" aria-label="Cerrar">×</button></div>
+        <input type="hidden" name="id">
+        <label class="form-field"><span>Nombre <b>*</b></span><input name="nombre" maxlength="100" required autocomplete="off" placeholder="Ej. Componentes"></label>
+        <label class="form-field"><span>Descripción</span><textarea name="descripcion" maxlength="500" rows="3" placeholder="Descripción breve"></textarea></label>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog="category-dialog">Cancelar</button><button class="button button-primary" type="submit">Guardar categoría</button></div>
+    </form>
+</dialog>
+
+<dialog class="form-dialog compact-dialog" id="supplier-dialog" aria-labelledby="supplier-dialog-title">
+    <form class="dialog-form" id="supplier-form">
+        <div class="dialog-heading"><div><span class="eyebrow">SOCIOS COMERCIALES</span><h2 id="supplier-dialog-title">Añadir proveedor</h2></div><button class="icon-button dialog-close" type="button" data-close-dialog="supplier-dialog" aria-label="Cerrar">×</button></div>
+        <input type="hidden" name="id">
+        <label class="form-field"><span>Nombre <b>*</b></span><input name="nombre" maxlength="120" required autocomplete="organization" placeholder="Nombre de la empresa"></label>
+        <label class="form-field"><span>Persona de contacto</span><input name="contacto" maxlength="120" autocomplete="name" placeholder="Nombre de contacto"></label>
+        <div class="form-grid form-grid-two">
+            <label class="form-field"><span>Correo electrónico</span><input name="email" type="email" maxlength="160" autocomplete="email" placeholder="correo@empresa.es"></label>
+            <label class="form-field"><span>Teléfono</span><input name="telefono" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 900 000 000"></label>
+        </div>
+        <label class="form-field"><span>Dirección</span><input name="direccion" maxlength="250" autocomplete="street-address" placeholder="Ciudad o dirección"></label>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog="supplier-dialog">Cancelar</button><button class="button button-primary" type="submit">Guardar proveedor</button></div>
+    </form>
+</dialog>
+
+<div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
