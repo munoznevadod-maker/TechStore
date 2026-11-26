@@ -31,6 +31,7 @@ public final class DatabaseConfig {
 
     private static HikariDataSource createDataSource() {
         HikariConfig config = new HikariConfig();
+        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setJdbcUrl(environmentValue("DB_URL",
                 "jdbc:mysql://localhost:3306/techstore?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"));
         config.setUsername(requiredEnvironmentValue("DB_USER"));

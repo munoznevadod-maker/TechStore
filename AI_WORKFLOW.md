@@ -17,11 +17,20 @@ Registro breve de las instrucciones, decisiones técnicas, correcciones y compro
 - **Resultado:** interfaz estática en `src/main/webapp`, con vistas de administración y estados de carga/error, operaciones de formulario, confirmación de borrado y actualización de existencias mediante el endpoint existente. Sin cambios en Java ni SQL.
 - **Prompts/proceso resumidos:** petición inicial de fase 1 (arquitectura/backend) y petición de fase 2 (interfaz y conexión con API), incluyendo la indicación explícita de revisar controladores, rutas y DTO antes del desarrollo.
 - **Comprobaciones realizadas:** `node --check src/main/webapp/js/app.js` y `git diff --check` finalizaron sin errores; `mvn verify` terminó en `BUILD SUCCESS` con seis pruebas aprobadas y empaquetó `target/techstore.war`. `jar tf target/techstore.war` confirmó que incluye `index.html`, CSS, JavaScript y las seis ilustraciones SVG.
-- **Pendiente de validación integrada:** no se desplegó la aplicación en Tomcat ni se conectó a MySQL; por ello, el uso real de la interfaz contra la API y la base de datos no se da por comprobado.
+- **Validación de fase 3:** la aplicación se desplegó en Tomcat y los endpoints reales se comprobaron contra MySQL. No se realizó una revisión visual manual en navegador, por lo que no se afirma esa comprobación.
 - **Registro Git:** commit descriptivo de fase 2 tras completar las comprobaciones.
+
+## Fase 3 — Docker Compose, despliegue y persistencia
+
+- **Configuración:** `Dockerfile` multi-stage compila con Maven y Java 21 y despliega el WAR en Tomcat 10.1; `docker-compose.yml` define app, MySQL 8.4 y phpMyAdmin. La red de backend está aislada, solo la aplicación y phpMyAdmin publican puertos, MySQL no se expone al host, y el volumen nombrado `mysql-data` conserva los datos. El esquema UTF-8/`utf8mb4`, healthcheck y `depends_on: condition: service_healthy` están configurados. `.env` está ignorado por Git; `.dockerignore` excluye secretos, `.git` y `target`; `.env.example` y `README.md` documentan el inicio local.
+- **Puertos:** se comprobaron como disponibles antes del despliegue; aplicación `8080`, phpMyAdmin `8081` y MySQL interno `3306` sin publicación al host.
+- **Error corregido:** la primera petición de API al contenedor devolvió `No suitable driver` aunque Connector/J estaba incluido en el WAR. Se indicó explícitamente `com.mysql.cj.jdbc.Driver` en `DatabaseConfig`; después de reconstruir, las peticiones API y las operaciones contra MySQL funcionaron.
+- **Build y pruebas:** `docker compose config` y `docker compose up --build -d` finalizaron correctamente. `mvn verify` local y `mvn clean verify` del Docker build terminaron en `BUILD SUCCESS`, 6 pruebas aprobadas y cero fallos, errores u omisiones. También pasaron `node --check src/main/webapp/js/app.js` y `git diff --check`.
+- **Integración:** app y phpMyAdmin respondieron HTTP 200; `/api/productos`, `/api/categorias` y `/api/proveedores` devolvieron 11, 6 y 3 registros. MySQL contiene las cuatro tablas y 6 categorías, 3 proveedores, 11 productos y 11 asociaciones producto-proveedor.
+- **CRUD y persistencia:** se probaron GET/POST/PUT/DELETE de categoría, proveedor y producto con registros temporales; se verificaron la relación producto-proveedor y la actualización de stock, y se eliminaron los registros. Una categoría temporal adicional sobrevivió a `docker compose down` seguido de `docker compose up -d` (sin `-v`), se comprobó y se eliminó; el recuento final volvió a 6 categorías.
+- **Estado al cierre:** `app` y `phpmyadmin` están en ejecución y `db` está `healthy`; las rutas y recuentos se comprobaron tras el último reinicio. Los logs muestran avisos no bloqueantes de `ServerName` de Apache/phpMyAdmin y de SLF4J sin proveedor; no impidieron el despliegue ni las solicitudes comprobadas.
 
 ## Fases pendientes
 
-- **Fase 3:** Docker Compose, persistencia y servicios de contenedor.
-- **Fase 4:** pruebas automáticas y de integración adicionales, comprobaciones y corrección de errores.
+- **Fase 4:** no iniciada, según la solicitud. Quedan pruebas automáticas y de integración adicionales.
 - **Fase 5:** documentación final, GitHub y preparación del ZIP de entrega.
