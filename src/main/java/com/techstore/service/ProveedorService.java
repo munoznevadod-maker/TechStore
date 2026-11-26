@@ -59,7 +59,7 @@ public class ProveedorService implements CrudService<ProveedorRequest, Proveedor
             throw new ValidationException("Uno o más campos del proveedor superan su longitud máxima");
         }
         if (request.email() != null && !request.email().isBlank()
-                && !request.email().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                && !request.email().trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
             throw new ValidationException("El correo electrónico del proveedor no es válido");
         }
     }

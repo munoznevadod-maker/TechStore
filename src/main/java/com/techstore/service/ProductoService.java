@@ -95,8 +95,8 @@ public class ProductoService implements CrudService<ProductoRequest, ProductoRes
                 || precio.precision() > 10) {
             throw new ValidationException("El precio debe ser un valor positivo con un máximo de dos decimales");
         }
-        if (request.stock() < 0) {
-            throw new ValidationException("El stock no puede ser negativo");
+        if (request.stock() == null || request.stock() < 0) {
+            throw new ValidationException("El stock es obligatorio y no puede ser negativo");
         }
         if (request.categoriaId() == null || request.categoriaId() <= 0) {
             throw new ValidationException("Debe indicar una categoría válida");

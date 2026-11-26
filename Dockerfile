@@ -3,7 +3,7 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
-RUN mvn --batch-mode --no-transfer-progress clean verify
+RUN mvn --batch-mode --no-transfer-progress -Pdocker-build clean verify
 
 FROM tomcat:10.1-jdk21-temurin
 

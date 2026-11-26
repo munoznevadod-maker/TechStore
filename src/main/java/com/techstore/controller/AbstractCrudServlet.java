@@ -3,6 +3,7 @@ package com.techstore.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.techstore.config.JsonConfig;
 import com.techstore.dto.ApiMessage;
+import com.techstore.exception.DataAccessException;
 import com.techstore.exception.NotFoundException;
 import com.techstore.exception.ValidationException;
 import com.techstore.service.CrudService;
@@ -105,6 +106,15 @@ public abstract class AbstractCrudServlet<Q, R> extends HttpServlet {
             escribirError(response, HttpServletResponse.SC_NOT_FOUND, exception.getMessage());
         } catch (JsonProcessingException exception) {
             escribirError(response, HttpServletResponse.SC_BAD_REQUEST, "El cuerpo JSON no es válido");
+        } catch (DataAccessException exception) {
+            if (exception.esViolacionIntegridad()) {
+                escribirError(response, HttpServletResponse.SC_CONFLICT,
+                        "La operación entra en conflicto con los datos o su integridad referencial");
+            } else {
+                LOGGER.log(Level.SEVERE, "Error interno al procesar una solicitud REST", exception);
+                escribirError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Se ha producido un error interno en el servidor");
+            }
         } catch (Exception exception) {
             LOGGER.log(Level.SEVERE, "Error interno al procesar una solicitud REST", exception);
             escribirError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,

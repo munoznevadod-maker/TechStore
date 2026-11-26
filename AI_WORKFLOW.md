@@ -30,7 +30,17 @@ Registro breve de las instrucciones, decisiones técnicas, correcciones y compro
 - **CRUD y persistencia:** se probaron GET/POST/PUT/DELETE de categoría, proveedor y producto con registros temporales; se verificaron la relación producto-proveedor y la actualización de stock, y se eliminaron los registros. Una categoría temporal adicional sobrevivió a `docker compose down` seguido de `docker compose up -d` (sin `-v`), se comprobó y se eliminó; el recuento final volvió a 6 categorías.
 - **Estado al cierre:** `app` y `phpmyadmin` están en ejecución y `db` está `healthy`; las rutas y recuentos se comprobaron tras el último reinicio. Los logs muestran avisos no bloqueantes de `ServerName` de Apache/phpMyAdmin y de SLF4J sin proveedor; no impidieron el despliegue ni las solicitudes comprobadas.
 
+## Fase 4 — Auditoría, pruebas y corrección de errores
+
+- **Auditoría de requisitos:** revisadas capas Servlet/Service/DAO, DTO, JDBC parametrizado con `PreparedStatement`, pool HikariCP, validaciones, códigos HTTP, configuración por variables de entorno, Docker Compose/volumen, UTF-8 e integración frontend `fetch` con `/api`. No se modificó el diseño visual ni se añadieron frameworks.
+- **Cobertura automatizada:** 37 pruebas unitarias con JUnit 5/Mockito (14 producto, 8 categoría, 8 proveedor y 7 servlet) y 9 pruebas DAO de integración contra MySQL 8.4 de Testcontainers. El contenedor usa una base `techstore_test` efímera y el `src/main/resources/db/init.sql` real; no conecta ni escribe en el volumen `mysql-data`.
+- **Resultado de `mvn clean verify`:** `BUILD SUCCESS`, 46 pruebas aprobadas, 0 fallos, 0 errores y 0 omitidas; WAR generado. La sintaxis de `src/main/webapp/js/app.js` (`node --check`) y `git diff --check` también finalizaron correctamente.
+- **Compatibilidad Docker/tests:** Testcontainers `1.21.3` no detectaba Docker Engine 29 por la versión API antigua; actualizado a `1.21.4`. El perfil Maven `docker-build` excluye únicamente la integración que necesita el daemon, no disponible durante `docker build`, y ejecuta las 37 pruebas unitarias; `mvn clean verify` en el host ejecuta las 46.
+- **Errores corregidos:** `stock` omitido ya no se interpreta como cero; errores de integridad/duplicidad pasan a HTTP 409 (incluido MySQL error 3819), los errores de validación devuelven 400 y los de persistencia no exponen SQL. La validación de correo recorta espacios antes de comprobar el formato.
+- **Esquema y datos:** `init.sql` fija `utf8mb4` y utiliza la base seleccionada por `MYSQL_DATABASE`, sin forzar el nombre `techstore`. Se reparó en la base persistida el texto semilla doblemente codificado; los recuentos permanecen en 11 productos, 6 categorías y 3 proveedores. Las pruebas verifican acentos correctos en la inicialización aislada.
+- **Seguridad y despliegue:** se retiraron las claves locales del README, se confirmó que `.env` está ignorado y no versionado, y se rotaron las credenciales locales de app y root sin borrar el volumen. Los valores antiguos del README aún constan en un commit histórico, pero ya no son válidos; no se reescribió el historial. `docker compose config --quiet`, rebuild y servicios `app`/`phpmyadmin` HTTP 200 y `db healthy` comprobados.
+- **Endpoints reales:** GET de productos/categorías/proveedores devuelve HTTP 200 con 11/6/3 registros; producto sin `stock` devuelve 400, producto inexistente 404 y filtro inválido 400; phpMyAdmin responde 200. No se afirma una revisión visual manual del navegador.
+
 ## Fases pendientes
 
-- **Fase 4:** no iniciada, según la solicitud. Quedan pruebas automáticas y de integración adicionales.
 - **Fase 5:** documentación final, GitHub y preparación del ZIP de entrega.

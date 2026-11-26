@@ -12,7 +12,7 @@ Requisitos: Docker Desktop (o Docker Engine) con Docker Compose v2.
    Copy-Item .env.example .env
    ```
 
-   Para una ejecución local de prueba sin modificar el archivo, las credenciales de la configuración incluida son el usuario `techstore` y la contraseña `REDACTED_LOCAL_SECRET`; phpMyAdmin se autentica con esas mismas credenciales. La contraseña root de MySQL es `REDACTED_LOCAL_SECRET`.
+   No se incluyen credenciales predeterminadas en la documentación; mantén las claves reales únicamente en el archivo `.env` local y no lo compartas.
 2. Valida la configuración y construye e inicia los servicios:
 
    ```powershell
