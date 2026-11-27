@@ -41,11 +41,12 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 ## Fase 5 — Documentación, auditoría y entrega
 
 - **Cambios de documentación:** README en español ampliado con objetivos, tecnologías, requisitos, árbol, capas, ERD, arquitectura Docker, tablas/relaciones, endpoints/payloads, variables, build/despliegue, puertos, ejemplos ficticios, manual, pruebas y solución de problemas. Este documento registra prompts resumidos, decisiones, incidencias, comprobaciones y limitaciones.
-- **Revalidación real de esta fase:** `mvn clean verify` compiló 31 fuentes principales y 5 fuentes de prueba con `release 21`; **46 pruebas ejecutadas, 46 aprobadas, 0 fallos, 0 errores y 0 omitidas** (37 unitarias y 9 de integración Testcontainers). Se generó `target/techstore.war`.
+- **Revalidación real de esta fase:** `mvn clean verify` compiló 31 fuentes principales y 5 fuentes de prueba con `release 21`; **46 pruebas ejecutadas, 46 aprobadas, 0 fallos, 0 errores y 0 omitidas** (37 unitarias y 9 de integración Testcontainers). Se generó `target/techstore.war`. Mockito emitió un aviso no bloqueante sobre carga dinámica del agente en futuras versiones de Java; no fue un fallo de pruebas.
 - **Comprobaciones adicionales reales:** `node --check src/main/webapp/js/app.js`, `docker compose config --quiet` y `git diff --check` finalizaron correctamente. La web y las rutas `/api/productos`, `/api/categorias` y `/api/proveedores` respondieron HTTP 200 con 11, 6 y 3 registros; phpMyAdmin respondió HTTP 200. Los tres servicios estaban en ejecución y MySQL `healthy`.
 - **Entorno de compilación:** `pom.xml` exige `release 21` y el Dockerfile usa JDK 21. En esta revalidación el Maven local fue 3.9.15 y se ejecutó sobre JDK 25; no se afirma una prueba local separada bajo JDK 21.
 - **Datos:** no se ejecutó ninguna escritura de aplicación durante esta revalidación. Las pruebas DAO utilizaron Testcontainers aislado; los recuentos del contenedor de desarrollo siguen en 11 productos, 6 categorías y 3 proveedores.
 - **Comprobación GitHub:** no hay remoto configurado. No se creó repositorio ni se publicó contenido. Los pasos mínimos para conectar un repositorio vacío aparecen al final de este documento.
+- **Paquete de entrega:** creado `C:\Users\User\Desktop\TechStore_ENTREGA.zip`. Se verificaron 66 entradas, las 31 fuentes Java, las 5 pruebas y los archivos obligatorios; `.env`, `.git`, `target`, `.idea` y temporales están ausentes. El ZIP se actualizará tras registrar este resultado.
 - **Uso de Junie:** Junie inspeccionó archivos/configuración, editó la documentación, ejecutó compilación/pruebas y verificaciones disponibles, revisó Git y preparó el paquete de entrega. No se afirma una comprobación visual manual del alumno ni del agente.
 
 ## Auditoría de requisitos
@@ -80,4 +81,4 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 - `b9b0ef5` — Fase 2: frontend responsive conectado con API REST.
 - `80bd0be` — Fase 3: Docker Compose y persistencia de base de datos.
 - `f31f6e3` — Fase 4: pruebas automatizadas y correcciones.
-- Fase 5 — commit de documentación y preparación de entrega registrado al terminar esta revisión.
+- `1d0b1e5` — Fase 5: documentación técnica y preparación de entrega.
