@@ -1,46 +1,83 @@
 # AI_WORKFLOW — TechStore
 
-Registro breve de las instrucciones, decisiones técnicas, correcciones y comprobaciones del desarrollo. No se registran como realizadas las verificaciones manuales que aún no se han ejecutado.
+Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir del historial disponible: no se presentan como transcripciones literales cuando el historial está resumido. Se anotan solo resultados observados; no se atribuyen al alumno acciones manuales no realizadas.
 
-## Fase 1 — Arquitectura, base de datos y backend
+## Prompts y solicitudes por fase
 
-- **Solicitud:** preparar una aplicación académica Java 21 con Maven, arquitectura por capas, API REST con Servlets, JDBC/HikariCP y MySQL; incluir los CRUD de productos, categorías y proveedores, filtros y relaciones producto-proveedor.
-- **Decisiones:** WAR para Tomcat; HTML/CSS/JavaScript sin framework en el cliente; DTO para las solicitudes/respuestas; consultas JDBC con `PreparedStatement`; credenciales de base de datos mediante variables de entorno; inicialización SQL en `src/main/resources/db/init.sql`.
-- **Resultado:** backend REST, modelos, DTO, DAOs JDBC, servicios, configuración, excepciones, esquema/datos de ejemplo y pruebas de servicio. Commit de fase: `ad4fe69` (`Fase 1: arquitectura, base de datos y backend REST`).
-- **Corrección realizada:** el directorio no tenía repositorio Git, por lo que se inicializó en la rama `main` antes de registrar el trabajo.
-- **Comprobación registrada:** `mvn verify` finalizó con éxito y las seis pruebas existentes pasaron. No se ejecutó la aplicación contra una instancia MySQL ni una prueba de integración desplegada en Tomcat.
+1. **Fase 1:** reanudar la primera fase a partir de las instrucciones y archivos existentes, implementar el backend de TechStore de forma autónoma y verificar la compilación, explicando y corrigiendo errores encontrados.
+2. **Fase 2:** crear el frontend completo en español con HTML5, CSS3 y JavaScript puro, revisar antes los controladores/endpoints/DTO, conectar con `fetch`, implementar las cinco pantallas y CRUD, validar y volver a compilar; actualizar este registro, crear commit y no iniciar la fase 3 hasta que se solicite.
+3. **Fase 3:** consultar las instrucciones externas indicadas por el usuario y ejecutarlas en el proyecto conservando las fases anteriores; configurar Docker Compose/persistencia y no iniciar la fase 4.
+4. **Fase 4:** auditar requisitos, ampliar JUnit 5/Mockito y pruebas de integración aisladas, corregir errores, verificar los endpoints reales, conservar los 11/6/3 registros, actualizar el registro y crear commit; no comenzar fase 5.
+5. **Fase 5:** completar README técnico y este registro, documentar todas las fases y auditorías, repetir las comprobaciones, revisar credenciales y ZIP, crear un commit descriptivo, comprobar remoto GitHub sin publicar y generar/verificar `TechStore_ENTREGA.zip` en el escritorio, conservando código, diseño, funcionalidades y datos.
 
-## Fase 2 — Diseño del frontend y conexión con el backend
+## Fase 1 — Arquitectura, base de datos y backend REST
 
-- **Solicitud:** construir las pantallas de inicio, productos, categorías, proveedores e inventario; utilizar exclusivamente HTML5, CSS3 y JavaScript puro; conectar por `fetch`; implementar CRUD, filtros, avisos y formularios accesibles y responsive.
-- **Decisiones de compatibilidad:** consumir `GET/POST /api/productos`, `GET/PUT/DELETE /api/productos/{id}`, los mismos patrones para `/api/categorias` y `/api/proveedores`; usar `q` y `categoriaId` en la búsqueda de productos; enviar en cada `PUT` de producto el DTO completo (`codigo`, `nombre`, `descripcion`, `precio`, `stock`, `categoriaId`, `proveedorIds`). Las ilustraciones SVG son locales y originales.
-- **Resultado:** interfaz estática en `src/main/webapp`, con vistas de administración y estados de carga/error, operaciones de formulario, confirmación de borrado y actualización de existencias mediante el endpoint existente. Sin cambios en Java ni SQL.
-- **Prompts/proceso resumidos:** petición inicial de fase 1 (arquitectura/backend) y petición de fase 2 (interfaz y conexión con API), incluyendo la indicación explícita de revisar controladores, rutas y DTO antes del desarrollo.
-- **Comprobaciones realizadas:** `node --check src/main/webapp/js/app.js` y `git diff --check` finalizaron sin errores; `mvn verify` terminó en `BUILD SUCCESS` con seis pruebas aprobadas y empaquetó `target/techstore.war`. `jar tf target/techstore.war` confirmó que incluye `index.html`, CSS, JavaScript y las seis ilustraciones SVG.
-- **Validación de fase 3:** la aplicación se desplegó en Tomcat y los endpoints reales se comprobaron contra MySQL. No se realizó una revisión visual manual en navegador, por lo que no se afirma esa comprobación.
-- **Registro Git:** commit descriptivo de fase 2 tras completar las comprobaciones.
+- **Decisiones:** aplicación WAR para Tomcat, Java con compilación `release 21`, arquitectura Servlet/Service/DAO, DTO para solicitudes/respuestas, JDBC con `PreparedStatement`, HikariCP y credenciales leídas desde variables de entorno. MySQL se inicializa desde `src/main/resources/db/init.sql`.
+- **Resultado:** modelos, DTO, DAOs, servicios, validaciones, excepciones, controladores CRUD y esquema relacional. Commit `ad4fe69` (`Fase 1: arquitectura, base de datos y backend REST`).
+- **Incidencia/corrección:** la carpeta inicial no tenía repositorio Git; se inicializó `main` para registrar el trabajo.
+- **Prueba registrada entonces:** `mvn verify`, 6 pruebas aprobadas. En esa etapa no se ejecutó la aplicación contra MySQL ni una integración desplegada.
 
-## Fase 3 — Docker Compose, despliegue y persistencia
+## Fase 2 — Frontend y conexión con el backend
 
-- **Configuración:** `Dockerfile` multi-stage compila con Maven y Java 21 y despliega el WAR en Tomcat 10.1; `docker-compose.yml` define app, MySQL 8.4 y phpMyAdmin. La red de backend está aislada, solo la aplicación y phpMyAdmin publican puertos, MySQL no se expone al host, y el volumen nombrado `mysql-data` conserva los datos. El esquema UTF-8/`utf8mb4`, healthcheck y `depends_on: condition: service_healthy` están configurados. `.env` está ignorado por Git; `.dockerignore` excluye secretos, `.git` y `target`; `.env.example` y `README.md` documentan el inicio local.
-- **Puertos:** se comprobaron como disponibles antes del despliegue; aplicación `8080`, phpMyAdmin `8081` y MySQL interno `3306` sin publicación al host.
-- **Error corregido:** la primera petición de API al contenedor devolvió `No suitable driver` aunque Connector/J estaba incluido en el WAR. Se indicó explícitamente `com.mysql.cj.jdbc.Driver` en `DatabaseConfig`; después de reconstruir, las peticiones API y las operaciones contra MySQL funcionaron.
-- **Build y pruebas:** `docker compose config` y `docker compose up --build -d` finalizaron correctamente. `mvn verify` local y `mvn clean verify` del Docker build terminaron en `BUILD SUCCESS`, 6 pruebas aprobadas y cero fallos, errores u omisiones. También pasaron `node --check src/main/webapp/js/app.js` y `git diff --check`.
-- **Integración:** app y phpMyAdmin respondieron HTTP 200; `/api/productos`, `/api/categorias` y `/api/proveedores` devolvieron 11, 6 y 3 registros. MySQL contiene las cuatro tablas y 6 categorías, 3 proveedores, 11 productos y 11 asociaciones producto-proveedor.
-- **CRUD y persistencia:** se probaron GET/POST/PUT/DELETE de categoría, proveedor y producto con registros temporales; se verificaron la relación producto-proveedor y la actualización de stock, y se eliminaron los registros. Una categoría temporal adicional sobrevivió a `docker compose down` seguido de `docker compose up -d` (sin `-v`), se comprobó y se eliminó; el recuento final volvió a 6 categorías.
-- **Estado al cierre:** `app` y `phpmyadmin` están en ejecución y `db` está `healthy`; las rutas y recuentos se comprobaron tras el último reinicio. Los logs muestran avisos no bloqueantes de `ServerName` de Apache/phpMyAdmin y de SLF4J sin proveedor; no impidieron el despliegue ni las solicitudes comprobadas.
+- **Decisiones/alcance:** HTML/CSS/JavaScript sin framework, interfaz en español responsive, recursos SVG locales; navegación Inicio, Productos, Categorías, Proveedores e Inventario. Los formularios de producto usan el DTO completo, incluidos `categoriaId` y `proveedorIds`.
+- **Resultado:** `src/main/webapp/index.html`, `css/styles.css`, `js/app.js` y seis ilustraciones locales; CRUD vía `fetch`, búsqueda/filtro, actualización de stock, validaciones, confirmaciones, estados de carga y mensajes.
+- **Comprobaciones registradas:** `node --check`, `git diff --check`, `mvn verify` con 6 pruebas y presencia de los recursos web en el WAR. La integración con API y DB se comprobó después durante fase 3.
+- **Commit:** `b9b0ef5` (`Fase 2: frontend responsive conectado con API REST`). No se hizo revisión visual manual del navegador.
 
-## Fase 4 — Auditoría, pruebas y corrección de errores
+## Fase 3 — Despliegue Docker y persistencia
 
-- **Auditoría de requisitos:** revisadas capas Servlet/Service/DAO, DTO, JDBC parametrizado con `PreparedStatement`, pool HikariCP, validaciones, códigos HTTP, configuración por variables de entorno, Docker Compose/volumen, UTF-8 e integración frontend `fetch` con `/api`. No se modificó el diseño visual ni se añadieron frameworks.
-- **Cobertura automatizada:** 37 pruebas unitarias con JUnit 5/Mockito (14 producto, 8 categoría, 8 proveedor y 7 servlet) y 9 pruebas DAO de integración contra MySQL 8.4 de Testcontainers. El contenedor usa una base `techstore_test` efímera y el `src/main/resources/db/init.sql` real; no conecta ni escribe en el volumen `mysql-data`.
-- **Resultado de `mvn clean verify`:** `BUILD SUCCESS`, 46 pruebas aprobadas, 0 fallos, 0 errores y 0 omitidas; WAR generado. La sintaxis de `src/main/webapp/js/app.js` (`node --check`) y `git diff --check` también finalizaron correctamente.
-- **Compatibilidad Docker/tests:** Testcontainers `1.21.3` no detectaba Docker Engine 29 por la versión API antigua; actualizado a `1.21.4`. El perfil Maven `docker-build` excluye únicamente la integración que necesita el daemon, no disponible durante `docker build`, y ejecuta las 37 pruebas unitarias; `mvn clean verify` en el host ejecuta las 46.
-- **Errores corregidos:** `stock` omitido ya no se interpreta como cero; errores de integridad/duplicidad pasan a HTTP 409 (incluido MySQL error 3819), los errores de validación devuelven 400 y los de persistencia no exponen SQL. La validación de correo recorta espacios antes de comprobar el formato.
-- **Esquema y datos:** `init.sql` fija `utf8mb4` y utiliza la base seleccionada por `MYSQL_DATABASE`, sin forzar el nombre `techstore`. Se reparó en la base persistida el texto semilla doblemente codificado; los recuentos permanecen en 11 productos, 6 categorías y 3 proveedores. Las pruebas verifican acentos correctos en la inicialización aislada.
-- **Seguridad y despliegue:** se retiraron las claves locales del README, se confirmó que `.env` está ignorado y no versionado, y se rotaron las credenciales locales de app y root sin borrar el volumen. Los valores antiguos del README aún constan en un commit histórico, pero ya no son válidos; no se reescribió el historial. `docker compose config --quiet`, rebuild y servicios `app`/`phpmyadmin` HTTP 200 y `db healthy` comprobados.
-- **Endpoints reales:** GET de productos/categorías/proveedores devuelve HTTP 200 con 11/6/3 registros; producto sin `stock` devuelve 400, producto inexistente 404 y filtro inválido 400; phpMyAdmin responde 200. No se afirma una revisión visual manual del navegador.
+- **Decisiones:** Dockerfile multi-stage (Maven/JDK 21 y Tomcat 10.1/JDK 21), Compose con app, MySQL 8.4 y phpMyAdmin, red backend interna, healthcheck, `depends_on` saludable y volumen `mysql-data`. MySQL no publica su puerto al host; `.env` y `target` se excluyen del contexto/seguimiento.
+- **Error y corrección:** una petición inicial al backend devolvió `No suitable driver`; se configuró el driver `com.mysql.cj.jdbc.Driver` explícitamente. Después funcionaron las operaciones contra MySQL.
+- **Verificaciones registradas en esta fase:** configuración y build Docker, seis pruebas, API y phpMyAdmin HTTP 200, CRUD temporal de las tres entidades, asociación proveedor-producto, stock y persistencia tras reiniciar Compose sin borrar el volumen. Recuentos restaurados a 11 productos, 6 categorías y 3 proveedores.
+- **Commit:** `80bd0be` (`Fase 3: Docker Compose y persistencia de base de datos`). Los avisos Apache/SLF4J anotados entonces no bloquearon las pruebas.
 
-## Fases pendientes
+## Fase 4 — Pruebas automatizadas, auditoría y correcciones
 
-- **Fase 5:** documentación final, GitHub y preparación del ZIP de entrega.
+- **Cobertura:** 37 pruebas unitarias JUnit 5/Mockito (14 producto, 8 categoría, 8 proveedor y 7 servlet), más 9 pruebas DAO de integración en MySQL 8.4 con Testcontainers. El contenedor integra el `init.sql` del proyecto en una base efímera y no usa el volumen de desarrollo.
+- **Correcciones:** dependencia Testcontainers actualizada de 1.21.3 a 1.21.4 para compatibilidad con Docker Engine 29; `stock` ausente pasa a error de validación; errores de unicidad/integridad HTTP 409; validaciones HTTP 400; errores internos no filtran detalles SQL; normalización del correo y textos de semilla UTF-8.
+- **Decisión de build:** perfil `docker-build` omite únicamente las pruebas de integración que requieren el daemon del host; `mvn clean verify` local ejecuta la suite completa.
+- **Resultado registrado:** 46 pruebas aprobadas, 0 fallos, 0 errores, 0 omitidas; `node --check`, endpoints, recuentos y persistencia comprobados. Commit `f31f6e3` (`Fase 4: pruebas automatizadas y correcciones`).
+
+## Fase 5 — Documentación, auditoría y entrega
+
+- **Cambios de documentación:** README en español ampliado con objetivos, tecnologías, requisitos, árbol, capas, ERD, arquitectura Docker, tablas/relaciones, endpoints/payloads, variables, build/despliegue, puertos, ejemplos ficticios, manual, pruebas y solución de problemas. Este documento registra prompts resumidos, decisiones, incidencias, comprobaciones y limitaciones.
+- **Revalidación real de esta fase:** `mvn clean verify` compiló 31 fuentes principales y 5 fuentes de prueba con `release 21`; **46 pruebas ejecutadas, 46 aprobadas, 0 fallos, 0 errores y 0 omitidas** (37 unitarias y 9 de integración Testcontainers). Se generó `target/techstore.war`.
+- **Comprobaciones adicionales reales:** `node --check src/main/webapp/js/app.js`, `docker compose config --quiet` y `git diff --check` finalizaron correctamente. La web y las rutas `/api/productos`, `/api/categorias` y `/api/proveedores` respondieron HTTP 200 con 11, 6 y 3 registros; phpMyAdmin respondió HTTP 200. Los tres servicios estaban en ejecución y MySQL `healthy`.
+- **Entorno de compilación:** `pom.xml` exige `release 21` y el Dockerfile usa JDK 21. En esta revalidación el Maven local fue 3.9.15 y se ejecutó sobre JDK 25; no se afirma una prueba local separada bajo JDK 21.
+- **Datos:** no se ejecutó ninguna escritura de aplicación durante esta revalidación. Las pruebas DAO utilizaron Testcontainers aislado; los recuentos del contenedor de desarrollo siguen en 11 productos, 6 categorías y 3 proveedores.
+- **Comprobación GitHub:** no hay remoto configurado. No se creó repositorio ni se publicó contenido. Los pasos mínimos para conectar un repositorio vacío aparecen al final de este documento.
+- **Uso de Junie:** Junie inspeccionó archivos/configuración, editó la documentación, ejecutó compilación/pruebas y verificaciones disponibles, revisó Git y preparó el paquete de entrega. No se afirma una comprobación visual manual del alumno ni del agente.
+
+## Auditoría de requisitos
+
+| Requisito | Evidencia actual | Estado |
+|---|---|---|
+| Java y Maven | `pom.xml` configura compilación `release 21`; build Docker JDK 21; Maven 3.9.15 usado en la revalidación local sobre JDK 25. | Cumplido; no se repitió build local con JDK 21. |
+| HTML, CSS y JavaScript | `src/main/webapp`; JS puro y `fetch`, sin framework; `node --check` pasó. | Cumplido |
+| Arquitectura por capas y DTO | Paquetes `controller`, `service`, `dao`, `model`, `dto`, `config`. | Cumplido |
+| JDBC y `PreparedStatement` | DAOs JDBC usan parámetros; operaciones producto-relación usan transacciones. | Cumplido |
+| Base relacional y relaciones 1:N / N:M | `categorias`→`productos`, y relación `productos`↔`proveedores` mediante `producto_proveedor`. | Cumplido |
+| `init.sql` | Crea las cuatro tablas y carga datos iniciales; MySQL aplica el script al inicializar un volumen vacío. | Cumplido |
+| CRUD | API y frontend para productos, categorías y proveedores; asociación y actualización de stock. | Cumplido |
+| Variables de entorno | Compose recibe claves en `.env`; `.env.example` usa marcadores. Backend consume `DB_URL`, `DB_USER`, `DB_PASSWORD`. | Cumplido |
+| Dockerfile multi-stage / Compose | Etapas Maven→Tomcat y servicios app/db/phpMyAdmin. | Cumplido |
+| Healthcheck y volumen | Healthcheck MySQL, dependencia saludable y volumen nombrado `mysql-data`. | Cumplido; verificado en ejecución. |
+| Pruebas unitarias e integración | `mvn clean verify`: 46/46 aprobadas; Testcontainers usa DB separada. | Cumplido |
+| Historial de commits | Fases 1–4 están registradas en `main`, commits `ad4fe69`, `b9b0ef5`, `80bd0be`, `f31f6e3`; fase 5 se registra en commit separado. | Cumplido |
+| Documentación técnica | README y registro AI_WORKFLOW en español, incluyendo diagramas y limitaciones. | Cumplido |
+
+## Seguridad, límites y comprobaciones pendientes
+
+- El archivo `.env` local está presente, lo excluye `.gitignore` y `git ls-files .env` no devuelve ruta; el ZIP se construye con lista explícita de archivos y no debe incluirlo. `.env.example` contiene marcadores, no claves de la instalación.
+- **Hallazgo histórico importante:** credenciales locales antiguas, retiradas del README en fase 4 y rotadas, permanecen en un commit histórico de Git (fase 3). No están en los archivos actuales ni deben considerarse válidas, pero los objetos históricos siguen en el repositorio. No se reescribió el historial para evitar cambiar los hashes de las fases anteriores. Por ello, no se debe publicar este historial hasta decidir y realizar una limpieza de historia; las credenciales antiguas ya se rotaron.
+- No existe remoto GitHub configurado. Para conectarlo cuando se autorice: crear en GitHub un repositorio vacío (sin README/plantilla), copiar su URL HTTPS y ejecutar `git remote add origin <URL>`; comprobar con `git remote -v`. **No ejecutar `git push` sin autorización expresa.**
+- No se ha realizado revisión visual manual en navegador. La aplicación no incorpora autenticación ni TLS; endurecerla antes de cualquier exposición pública queda fuera de esta entrega.
+- Para conservar la base local, no borrar el volumen `mysql-data` ni ejecutar `docker compose down -v`. El script `init.sql` no migra automáticamente bases ya inicializadas.
+
+## Commits por fase
+
+- `ad4fe69` — Fase 1: arquitectura, base de datos y backend REST.
+- `b9b0ef5` — Fase 2: frontend responsive conectado con API REST.
+- `80bd0be` — Fase 3: Docker Compose y persistencia de base de datos.
+- `f31f6e3` — Fase 4: pruebas automatizadas y correcciones.
+- Fase 5 — commit de documentación y preparación de entrega registrado al terminar esta revisión.
