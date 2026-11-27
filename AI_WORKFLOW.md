@@ -29,14 +29,14 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 - **Decisiones:** Dockerfile multi-stage (Maven/JDK 21 y Tomcat 10.1/JDK 21), Compose con app, MySQL 8.4 y phpMyAdmin, red backend interna, healthcheck, `depends_on` saludable y volumen `mysql-data`. MySQL no publica su puerto al host; `.env` y `target` se excluyen del contexto/seguimiento.
 - **Error y corrección:** una petición inicial al backend devolvió `No suitable driver`; se configuró el driver `com.mysql.cj.jdbc.Driver` explícitamente. Después funcionaron las operaciones contra MySQL.
 - **Verificaciones registradas en esta fase:** configuración y build Docker, seis pruebas, API y phpMyAdmin HTTP 200, CRUD temporal de las tres entidades, asociación proveedor-producto, stock y persistencia tras reiniciar Compose sin borrar el volumen. Recuentos restaurados a 11 productos, 6 categorías y 3 proveedores.
-- **Commit:** `80bd0be` (`Fase 3: Docker Compose y persistencia de base de datos`). Los avisos Apache/SLF4J anotados entonces no bloquearon las pruebas.
+- **Commit:** `dfc197d` (`Fase 3: Docker Compose y persistencia de base de datos`). Los avisos Apache/SLF4J anotados entonces no bloquearon las pruebas.
 
 ## Fase 4 — Pruebas automatizadas, auditoría y correcciones
 
 - **Cobertura:** 37 pruebas unitarias JUnit 5/Mockito (14 producto, 8 categoría, 8 proveedor y 7 servlet), más 9 pruebas DAO de integración en MySQL 8.4 con Testcontainers. El contenedor integra el `init.sql` del proyecto en una base efímera y no usa el volumen de desarrollo.
 - **Correcciones:** dependencia Testcontainers actualizada de 1.21.3 a 1.21.4 para compatibilidad con Docker Engine 29; `stock` ausente pasa a error de validación; errores de unicidad/integridad HTTP 409; validaciones HTTP 400; errores internos no filtran detalles SQL; normalización del correo y textos de semilla UTF-8.
 - **Decisión de build:** perfil `docker-build` omite únicamente las pruebas de integración que requieren el daemon del host; `mvn clean verify` local ejecuta la suite completa.
-- **Resultado registrado:** 46 pruebas aprobadas, 0 fallos, 0 errores, 0 omitidas; `node --check`, endpoints, recuentos y persistencia comprobados. Commit `f31f6e3` (`Fase 4: pruebas automatizadas y correcciones`).
+- **Resultado registrado:** 46 pruebas aprobadas, 0 fallos, 0 errores, 0 omitidas; `node --check`, endpoints, recuentos y persistencia comprobados. Commit `027c460` (`Fase 4: pruebas automatizadas y correcciones`).
 
 ## Fase 5 — Documentación, auditoría y entrega
 
@@ -46,7 +46,7 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 - **Entorno de compilación:** `pom.xml` exige `release 21` y el Dockerfile usa JDK 21. En esta revalidación el Maven local fue 3.9.15 y se ejecutó sobre JDK 25; no se afirma una prueba local separada bajo JDK 21.
 - **Datos:** no se ejecutó ninguna escritura de aplicación durante esta revalidación. Las pruebas DAO utilizaron Testcontainers aislado; los recuentos del contenedor de desarrollo siguen en 11 productos, 6 categorías y 3 proveedores.
 - **Comprobación GitHub:** no hay remoto configurado. No se creó repositorio ni se publicó contenido. Los pasos mínimos para conectar un repositorio vacío aparecen al final de este documento.
-- **Paquete de entrega:** creado `C:\Users\User\Desktop\TechStore_ENTREGA.zip`. Se verificaron 66 entradas, las 31 fuentes Java, las 5 pruebas y los archivos obligatorios; `.env`, `.git`, `target`, `.idea` y temporales están ausentes. El ZIP se actualizará tras registrar este resultado.
+- **Paquete de entrega:** `C:\Users\User\Desktop\TechStore_ENTREGA.zip` se actualizó tras la limpieza de seguridad. Validación: 66 entradas, 31 fuentes Java y 5 archivos de pruebas; están los archivos obligatorios y faltan `.env`, `.git`, `target`, `.idea` y temporales.
 - **Uso de Junie:** Junie inspeccionó archivos/configuración, editó la documentación, ejecutó compilación/pruebas y verificaciones disponibles, revisó Git y preparó el paquete de entrega. No se afirma una comprobación visual manual del alumno ni del agente.
 
 ## Auditoría de requisitos
@@ -64,13 +64,20 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 | Dockerfile multi-stage / Compose | Etapas Maven→Tomcat y servicios app/db/phpMyAdmin. | Cumplido |
 | Healthcheck y volumen | Healthcheck MySQL, dependencia saludable y volumen nombrado `mysql-data`. | Cumplido; verificado en ejecución. |
 | Pruebas unitarias e integración | `mvn clean verify`: 46/46 aprobadas; Testcontainers usa DB separada. | Cumplido |
-| Historial de commits | Fases 1–4 están registradas en `main`, commits `ad4fe69`, `b9b0ef5`, `80bd0be`, `f31f6e3`; fase 5 se registra en commit separado. | Cumplido |
+| Historial de commits | Cinco fases registradas en `main`; los mensajes se conservaron durante la limpieza, aunque cambiaron los hashes desde fase 3. | Cumplido |
 | Documentación técnica | README y registro AI_WORKFLOW en español, incluyendo diagramas y limitaciones. | Cumplido |
+
+## Limpieza de seguridad del historial Git
+
+- **Hallazgo:** valores de credenciales locales antiguas aparecían en el README de commits históricos de las fases 3 y 4. `.env` nunca fue rastreado; las credenciales locales ya estaban rotadas según el registro de fase 4.
+- **Procedimiento:** `git-filter-repo` 2.47.0 aplicó una sustitución acotada al contenido histórico y a los mensajes de commit de todas las referencias. Se conservaron los seis mensajes descriptivos de las cinco fases; los hashes desde la fase 3 cambiaron.
+- **Verificación:** se analizaron los seis commits y 70 blobs únicos alcanzables y se obtuvieron cero coincidencias con el patrón histórico. Solo existe `main`, sin etiquetas ni remoto; `git fsck --full --no-reflogs --unreachable` informó cero objetos no alcanzables y el reflog quedó vacío.
+- `.env` local sigue ignorado por `.gitignore` y no está rastreado; `.env.example` conserva únicamente marcadores ficticios. El bundle de recuperación temporal y la regla de sustitución se retiraron después de verificar la reescritura.
+- La reescritura modifica los hashes de fase 3 en adelante; cualquier clon o copia anterior debe sustituirse antes de publicar. No se creó remoto ni se publicó el repositorio.
 
 ## Seguridad, límites y comprobaciones pendientes
 
-- El archivo `.env` local está presente, lo excluye `.gitignore` y `git ls-files .env` no devuelve ruta; el ZIP se construye con lista explícita de archivos y no debe incluirlo. `.env.example` contiene marcadores, no claves de la instalación.
-- **Hallazgo histórico importante:** credenciales locales antiguas, retiradas del README en fase 4 y rotadas, permanecen en un commit histórico de Git (fase 3). No están en los archivos actuales ni deben considerarse válidas, pero los objetos históricos siguen en el repositorio. No se reescribió el historial para evitar cambiar los hashes de las fases anteriores. Por ello, no se debe publicar este historial hasta decidir y realizar una limpieza de historia; las credenciales antiguas ya se rotaron.
+- El archivo `.env` local está presente, lo excluye `.gitignore` y `git ls-files .env` no devuelve ruta; el ZIP de entrega excluye `.env` y se valida tras actualizarlo.
 - No existe remoto GitHub configurado. Para conectarlo cuando se autorice: crear en GitHub un repositorio vacío (sin README/plantilla), copiar su URL HTTPS y ejecutar `git remote add origin <URL>`; comprobar con `git remote -v`. **No ejecutar `git push` sin autorización expresa.**
 - No se ha realizado revisión visual manual en navegador. La aplicación no incorpora autenticación ni TLS; endurecerla antes de cualquier exposición pública queda fuera de esta entrega.
 - Para conservar la base local, no borrar el volumen `mysql-data` ni ejecutar `docker compose down -v`. El script `init.sql` no migra automáticamente bases ya inicializadas.
@@ -79,6 +86,7 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 
 - `ad4fe69` — Fase 1: arquitectura, base de datos y backend REST.
 - `b9b0ef5` — Fase 2: frontend responsive conectado con API REST.
-- `80bd0be` — Fase 3: Docker Compose y persistencia de base de datos.
-- `f31f6e3` — Fase 4: pruebas automatizadas y correcciones.
-- `1d0b1e5` — Fase 5: documentación técnica y preparación de entrega.
+- `dfc197d` — Fase 3: Docker Compose y persistencia de base de datos.
+- `027c460` — Fase 4: pruebas automatizadas y correcciones.
+- `6cce566` — Fase 5: documentación técnica y preparación de entrega.
+- `b9ddc88` — Fase 5: registrar resultados de verificación y entrega.

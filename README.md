@@ -299,4 +299,4 @@ docker compose config --quiet
 
 ## Estado de verificación y límites
 
-En la auditoría final se ejecutó `mvn clean verify`: **46 pruebas aprobadas, 0 fallos, 0 errores y 0 omitidas**; también pasaron `node --check`, `docker compose config --quiet` y las consultas HTTP a la aplicación/API/phpMyAdmin. Se verificaron 11 productos, 6 categorías y 3 proveedores. No se afirma una revisión visual manual del navegador. Para el estado de seguridad e historial de credenciales, consulta la sección de auditoría de `AI_WORKFLOW.md`; no publiques el repositorio hasta resolver esa limitación.
+En la auditoría final se ejecutó `mvn clean verify`: **46 pruebas aprobadas, 0 fallos, 0 errores y 0 omitidas**; también pasaron `node --check`, `docker compose config --quiet` y las consultas HTTP a la aplicación/API/phpMyAdmin. Se verificaron 11 productos, 6 categorías y 3 proveedores. No se afirma una revisión visual manual del navegador. La limpieza del historial Git se documenta en `AI_WORKFLOW.md`; no se ha configurado un remoto ni se ha publicado el proyecto.
