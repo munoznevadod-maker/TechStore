@@ -66,7 +66,7 @@ Registro de ingeniería de las cinco fases del proyecto y la ampliación posteri
 | Dockerfile multi-stage / Compose | Etapas Maven→Tomcat y servicios app/db/phpMyAdmin. | Cumplido |
 | Healthcheck y volumen | Healthcheck MySQL, dependencia saludable y volumen nombrado `mysql-data`. | Cumplido; verificado en ejecución. |
 | Pruebas unitarias e integración | `mvn clean verify`: 69 aprobadas, 0 fallos/errores/omitidas; Testcontainers usa MySQL 8.4 aislado. | Cumplido |
-| Historial de commits | Cinco fases registradas en `main`; los mensajes se conservaron durante la limpieza, aunque cambiaron los hashes desde fase 3. | Cumplido |
+| Historial de commits | Cinco fases originales y ampliación de autenticación en `main`; hashes anteriores a fase 3 preservados y posteriores limpiados por seguridad. | Cumplido |
 | Documentación técnica | README y registro AI_WORKFLOW en español, incluyendo diagramas y limitaciones. | Cumplido |
 
 ## Limpieza de seguridad del historial Git
@@ -80,7 +80,7 @@ Registro de ingeniería de las cinco fases del proyecto y la ampliación posteri
 ## Seguridad, límites y comprobaciones pendientes
 
 - El archivo `.env` local permanece ignorado y no versionado; los cambios de esta ampliación no deben introducir secretos en Git ni en el paquete de entrega.
-- El repositorio GitHub existente está conectado y público; la actualización de autenticación se publicará tras crear el commit mediante push normal, sin reescribir historial.
+- El repositorio público `https://github.com/munoznevadod-maker/TechStore` está conectado. El commit `c94a10ae6f12f23a9f554ea06ed6dae6cd1cb7d7` se publicó con `git push origin main` normal; `git ls-remote`, `HEAD` y `origin/main` coincidieron en ese hash. No se usó force push.
 - No se afirma una revisión visual manual en navegador. TLS y la protección de secretos del servidor siguen dependiendo de la infraestructura de despliegue.
 - Para conservar la base local, no borrar el volumen `mysql-data` ni ejecutar `docker compose down -v`. `init.sql` solo inicializa volúmenes vacíos; `V2__usuarios.sql` añade la tabla de usuarios en bases existentes.
 
@@ -94,7 +94,7 @@ Registro de ingeniería de las cinco fases del proyecto y la ampliación posteri
 - **Pruebas reales:** `mvn clean verify` ejecutó 69 pruebas: 69 aprobadas, 0 fallos, 0 errores y 0 omitidas (54 unitarias y 15 de integración). Las pruebas de integración cubren JDBC, hashes BCrypt, registro/login, unicidad y migración sin eliminar usuarios. El perfil Docker verificó 54 unitarias; su build de imagen completó correctamente.
 - **Verificación del despliegue:** app, MySQL y phpMyAdmin quedaron activos; se confirmó login ADMIN real, 11/6/3 registros, logout invalidando la sesión, panel anónimo redirigido, API anónima HTTP 401, escritura sin CSRF HTTP 403, páginas login/registro HTTP 200 y cookie `HttpOnly; SameSite=Lax`. La primera petición manual de escritura conservó el header CSRF por el cliente PowerShell y devolvió 400 de validación; se repitió quitando el header y dio 403, sin alterar datos.
 - **Seguridad Git antes del commit:** `.env` está ignorado y no rastreado; `.env.example` solo contiene marcadores/valores vacíos. Se escanearon 85 archivos del árbol y 137 objetos Git alcanzables para claves privadas, tokens, contraseñas históricas y el secreto ADMIN local: cero coincidencias. `git fsck --full --no-reflogs --unreachable` informó cero objetos inalcanzables; `main` y `origin/main` aún apuntan al commit previo hasta crear la publicación.
-- **Pendiente al registrar esta nota:** crear el commit descriptivo, hacer push normal a `main` y confirmar igualdad local/remota. No se hizo revisión visual manual. Mockito mantiene avisos no bloqueantes de carga dinámica del agente en JDK futuros.
+- **Commit y publicación:** `c94a10a` (`Añadir autenticación, sesiones y roles`), publicado en la rama predeterminada `main` del repositorio GitHub indicado. No hubo cambios remotos concurrentes; tras el push, el árbol local quedó limpio. No se hizo revisión visual manual. Mockito mantiene avisos no bloqueantes de carga dinámica del agente en JDK futuros.
 
 ## Commits por fase
 
@@ -104,3 +104,4 @@ Registro de ingeniería de las cinco fases del proyecto y la ampliación posteri
 - `027c460` — Fase 4: pruebas automatizadas y correcciones.
 - `6cce566` — Fase 5: documentación técnica y preparación de entrega.
 - `b9ddc88` — Fase 5: registrar resultados de verificación y entrega.
+- `c94a10a` — Ampliación: autenticación, sesiones, roles, migración y pruebas.
