@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <title>Crear cuenta | TechStore</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="js/auth.js" defer></script>
+</head>
+<body>
+<main class="auth-shell auth-shell-register">
+    <section class="auth-card auth-card-register" aria-labelledby="auth-title">
+        <a class="auth-brand" href="login.html" aria-label="TechStore">
+            <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M22.8 3 8.5 22h9.2L16.3 37 31.5 17h-9.4L22.8 3Z"/></svg></span>
+            <span class="brand-name">tech<span>store</span><small>TECNOLOGÍA A TU ALCANCE</small></span>
+        </a>
+        <span class="eyebrow">ÚNETE A TECHSTORE</span>
+        <h1 id="auth-title">Crea tu cuenta.</h1>
+        <p class="auth-intro">Regístrate para consultar productos, precios y disponibilidad.</p>
+        <div class="form-message" id="form-message" role="alert" aria-live="assertive" hidden></div>
+        <form id="register-form" class="auth-form">
+            <div class="auth-form-grid">
+                <label class="auth-field"><span>Nombre</span><input name="nombre" maxlength="80" autocomplete="given-name" required></label>
+                <label class="auth-field"><span>Apellidos</span><input name="apellidos" maxlength="120" autocomplete="family-name" required></label>
+            </div>
+            <label class="auth-field"><span>Nombre de usuario</span><input name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]{3,30}" autocomplete="username" required aria-describedby="username-hint"><small id="username-hint">3–30 caracteres: letras, números, punto, guion o guion bajo.</small></label>
+            <label class="auth-field"><span>Correo electrónico</span><input name="email" type="email" maxlength="160" autocomplete="email" required></label>
+            <label class="auth-field"><span>Contraseña</span>
+                <span class="password-control"><input name="password" type="password" minlength="12" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button></span>
+                <small id="password-hint">Al menos 12 caracteres.</small>
+            </label>
+            <label class="auth-field"><span>Confirmar contraseña</span>
+                <span class="password-control"><input name="confirmacionPassword" type="password" minlength="12" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button></span>
+            </label>
+            <button class="auth-submit" type="submit">Crear cuenta <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">¿Ya tienes cuenta? <a href="login.html">Volver al inicio de sesión</a></p>
+        <p class="auth-footnote"><span aria-hidden="true">◇</span> Las cuentas nuevas tienen permisos de consulta.</p>
+    </section>
+    <div class="auth-decoration" aria-hidden="true"><div class="decoration-ring ring-one"></div><div class="decoration-ring ring-two"></div><span>TS</span></div>
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # AI_WORKFLOW — TechStore
 
-Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir del historial disponible: no se presentan como transcripciones literales cuando el historial está resumido. Se anotan solo resultados observados; no se atribuyen al alumno acciones manuales no realizadas.
+Registro de ingeniería de las cinco fases del proyecto y la ampliación posterior de autenticación. Las solicitudes se resumen a partir del historial disponible: no se presentan como transcripciones literales cuando el historial está resumido. Se anotan solo resultados observados; no se atribuyen al alumno acciones manuales no realizadas.
 
 ## Prompts y solicitudes por fase
 
@@ -9,6 +9,7 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 3. **Fase 3:** consultar las instrucciones externas indicadas por el usuario y ejecutarlas en el proyecto conservando las fases anteriores; configurar Docker Compose/persistencia y no iniciar la fase 4.
 4. **Fase 4:** auditar requisitos, ampliar JUnit 5/Mockito y pruebas de integración aisladas, corregir errores, verificar los endpoints reales, conservar los 11/6/3 registros, actualizar el registro y crear commit; no comenzar fase 5.
 5. **Fase 5:** completar README técnico y este registro, documentar todas las fases y auditorías, repetir las comprobaciones, revisar credenciales y ZIP, crear un commit descriptivo, comprobar remoto GitHub sin publicar y generar/verificar `TechStore_ENTREGA.zip` en el escritorio, conservando código, diseño, funcionalidades y datos.
+6. **Ampliación de autenticación:** añadir login, registro en MySQL, roles ADMIN/USUARIO, permisos aplicados por el backend, sesiones/CSRF/limitación de intentos, formularios en español, pruebas unitarias y de integración aislada; conservar catálogo y datos, actualizar documentación, validar, registrar commit y publicar mediante push normal en el remoto existente.
 
 ## Fase 1 — Arquitectura, base de datos y backend REST
 
@@ -45,7 +46,7 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 - **Comprobaciones adicionales reales:** `node --check src/main/webapp/js/app.js`, `docker compose config --quiet` y `git diff --check` finalizaron correctamente. La web y las rutas `/api/productos`, `/api/categorias` y `/api/proveedores` respondieron HTTP 200 con 11, 6 y 3 registros; phpMyAdmin respondió HTTP 200. Los tres servicios estaban en ejecución y MySQL `healthy`.
 - **Entorno de compilación:** `pom.xml` exige `release 21` y el Dockerfile usa JDK 21. En esta revalidación el Maven local fue 3.9.15 y se ejecutó sobre JDK 25; no se afirma una prueba local separada bajo JDK 21.
 - **Datos:** no se ejecutó ninguna escritura de aplicación durante esta revalidación. Las pruebas DAO utilizaron Testcontainers aislado; los recuentos del contenedor de desarrollo siguen en 11 productos, 6 categorías y 3 proveedores.
-- **Comprobación GitHub:** no hay remoto configurado. No se creó repositorio ni se publicó contenido. Los pasos mínimos para conectar un repositorio vacío aparecen al final de este documento.
+- **Comprobación GitHub al cerrar fase 5:** no había remoto. En una solicitud posterior el usuario autorizó crear y publicar el repositorio público `https://github.com/munoznevadod-maker/TechStore`; la rama local/remota quedó sincronizada en `31655dcd5445c7f82ac8d0dea644971ba8957c41` antes de esta ampliación.
 - **Paquete de entrega:** `C:\Users\User\Desktop\TechStore_ENTREGA.zip` se actualizó tras la limpieza de seguridad. Validación: 66 entradas, 31 fuentes Java y 5 archivos de pruebas; están los archivos obligatorios y faltan `.env`, `.git`, `target`, `.idea` y temporales.
 - **Uso de Junie:** Junie inspeccionó archivos/configuración, editó la documentación, ejecutó compilación/pruebas y verificaciones disponibles, revisó Git y preparó el paquete de entrega. No se afirma una comprobación visual manual del alumno ni del agente.
 
@@ -57,13 +58,14 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 | HTML, CSS y JavaScript | `src/main/webapp`; JS puro y `fetch`, sin framework; `node --check` pasó. | Cumplido |
 | Arquitectura por capas y DTO | Paquetes `controller`, `service`, `dao`, `model`, `dto`, `config`. | Cumplido |
 | JDBC y `PreparedStatement` | DAOs JDBC usan parámetros; operaciones producto-relación usan transacciones. | Cumplido |
-| Base relacional y relaciones 1:N / N:M | `categorias`→`productos`, y relación `productos`↔`proveedores` mediante `producto_proveedor`. | Cumplido |
-| `init.sql` | Crea las cuatro tablas y carga datos iniciales; MySQL aplica el script al inicializar un volumen vacío. | Cumplido |
-| CRUD | API y frontend para productos, categorías y proveedores; asociación y actualización de stock. | Cumplido |
-| Variables de entorno | Compose recibe claves en `.env`; `.env.example` usa marcadores. Backend consume `DB_URL`, `DB_USER`, `DB_PASSWORD`. | Cumplido |
+| Base relacional y relaciones 1:N / N:M | `categorias`→`productos`, `productos`↔`proveedores` mediante `producto_proveedor`; `usuarios` no altera esas relaciones. | Cumplido |
+| `init.sql` y migración | Crea las cinco tablas; `V2__usuarios.sql` añade usuarios con `CREATE TABLE IF NOT EXISTS` al iniciar y conserva la base existente. | Cumplido |
+| CRUD y permisos | API y frontend para productos, categorías y proveedores; `ADMIN` administra, `USUARIO` consulta. | Cumplido |
+| Variables de entorno | Compose recibe claves DB/ADMIN y bandera Secure; `.env` ignorado y `.env.example` sin secretos. | Cumplido |
+| Seguridad de sesión | BCrypt, sesión HttpOnly/SameSite, rotación del ID, CSRF, filtros de autenticación/rol, logout y límite de intentos. | Cumplido por implementación; pruebas ampliadas en esta fase. |
 | Dockerfile multi-stage / Compose | Etapas Maven→Tomcat y servicios app/db/phpMyAdmin. | Cumplido |
 | Healthcheck y volumen | Healthcheck MySQL, dependencia saludable y volumen nombrado `mysql-data`. | Cumplido; verificado en ejecución. |
-| Pruebas unitarias e integración | `mvn clean verify`: 46/46 aprobadas; Testcontainers usa DB separada. | Cumplido |
+| Pruebas unitarias e integración | `mvn clean verify`: 69 aprobadas, 0 fallos/errores/omitidas; Testcontainers usa MySQL 8.4 aislado. | Cumplido |
 | Historial de commits | Cinco fases registradas en `main`; los mensajes se conservaron durante la limpieza, aunque cambiaron los hashes desde fase 3. | Cumplido |
 | Documentación técnica | README y registro AI_WORKFLOW en español, incluyendo diagramas y limitaciones. | Cumplido |
 
@@ -73,14 +75,26 @@ Registro de ingeniería de las cinco fases. Las solicitudes se resumen a partir 
 - **Procedimiento:** `git-filter-repo` 2.47.0 aplicó una sustitución acotada al contenido histórico y a los mensajes de commit de todas las referencias. Se conservaron los seis mensajes descriptivos de las cinco fases; los hashes desde la fase 3 cambiaron.
 - **Verificación:** se analizaron los seis commits y 70 blobs únicos alcanzables y se obtuvieron cero coincidencias con el patrón histórico. Solo existe `main`, sin etiquetas ni remoto; `git fsck --full --no-reflogs --unreachable` informó cero objetos no alcanzables y el reflog quedó vacío.
 - `.env` local sigue ignorado por `.gitignore` y no está rastreado; `.env.example` conserva únicamente marcadores ficticios. El bundle de recuperación temporal y la regla de sustitución se retiraron después de verificar la reescritura.
-- La reescritura modifica los hashes de fase 3 en adelante; cualquier clon o copia anterior debe sustituirse antes de publicar. No se creó remoto ni se publicó el repositorio.
+- La reescritura modifica los hashes de fase 3 en adelante; cualquier clon o copia anterior debe sustituirse antes de sincronizar. En el momento de la limpieza no existía remoto; la conexión y publicación posteriores quedan registradas arriba y en la fase de autenticación.
 
 ## Seguridad, límites y comprobaciones pendientes
 
-- El archivo `.env` local está presente, lo excluye `.gitignore` y `git ls-files .env` no devuelve ruta; el ZIP de entrega excluye `.env` y se valida tras actualizarlo.
-- No existe remoto GitHub configurado. Para conectarlo cuando se autorice: crear en GitHub un repositorio vacío (sin README/plantilla), copiar su URL HTTPS y ejecutar `git remote add origin <URL>`; comprobar con `git remote -v`. **No ejecutar `git push` sin autorización expresa.**
-- No se ha realizado revisión visual manual en navegador. La aplicación no incorpora autenticación ni TLS; endurecerla antes de cualquier exposición pública queda fuera de esta entrega.
-- Para conservar la base local, no borrar el volumen `mysql-data` ni ejecutar `docker compose down -v`. El script `init.sql` no migra automáticamente bases ya inicializadas.
+- El archivo `.env` local permanece ignorado y no versionado; los cambios de esta ampliación no deben introducir secretos en Git ni en el paquete de entrega.
+- El repositorio GitHub existente está conectado y público; la actualización de autenticación se publicará tras crear el commit mediante push normal, sin reescribir historial.
+- No se afirma una revisión visual manual en navegador. TLS y la protección de secretos del servidor siguen dependiendo de la infraestructura de despliegue.
+- Para conservar la base local, no borrar el volumen `mysql-data` ni ejecutar `docker compose down -v`. `init.sql` solo inicializa volúmenes vacíos; `V2__usuarios.sql` añade la tabla de usuarios en bases existentes.
+
+## Ampliación — Registro, autenticación y autorización
+
+- **Solicitudes resumidas:** implementar registro e inicio de sesión completos, persistencia MySQL, roles ADMIN/USUARIO, seguridad de sesión/CSRF, protección del backend, límites de intentos, formularios responsive en español, pruebas, documentación, reconstrucción Docker y publicación autorizada sin perder los datos existentes.
+- **Arquitectura:** `Usuario`/`RolUsuario`, DTO seguros, `UsuarioDao` JDBC y `JdbcUsuarioDao` con `PreparedStatement`, `AuthService`, BCrypt de coste 12, `AuthServlet`, `SecurityFilter` y `AdminBootstrap`. Las cuentas registradas públicamente siempre reciben `USUARIO`; el rol ADMIN solo se crea mediante variables `ADMIN_*` y no se eleva una cuenta existente.
+- **Seguridad:** sesión `HttpSession` de 30 minutos, rotación del ID en login, cookie `HttpOnly; SameSite=Lax` y opción `SESSION_COOKIE_SECURE`, token CSRF aleatorio comparado en tiempo constante, filtros de autenticación/rol, cierre con invalidación y bloqueo de cinco intentos por IP/correo durante 15 minutos. El hash nunca se envía en DTO ni se guarda la contraseña en claro.
+- **Migración y conservación:** `init.sql` incluye `usuarios`; `DatabaseMigration` ejecuta la sentencia idempotente `V2__usuarios.sql`. Nunca se ejecutó `down -v`; el volumen MySQL permaneció en ejecución y se comprobaron de nuevo 11 productos, 6 categorías y 3 proveedores. El administrador inicial se configuró por variables de entorno sin añadir sus credenciales a ficheros versionados.
+- **Incidencias/correcciones observadas:** el perfil Docker excluía solo `JdbcDaoIntegrationTest`; el nuevo `JdbcUsuarioDaoIntegrationTest` intentó buscar Docker dentro del build container. Se cambió el patrón a `**/*IntegrationTest.java`; después el perfil y `docker compose build app` finalizaron con 54 pruebas unitarias aprobadas. También se reemplazó una constante de código HTTP no disponible en Jakarta Servlet por el valor 429 antes de la compilación.
+- **Pruebas reales:** `mvn clean verify` ejecutó 69 pruebas: 69 aprobadas, 0 fallos, 0 errores y 0 omitidas (54 unitarias y 15 de integración). Las pruebas de integración cubren JDBC, hashes BCrypt, registro/login, unicidad y migración sin eliminar usuarios. El perfil Docker verificó 54 unitarias; su build de imagen completó correctamente.
+- **Verificación del despliegue:** app, MySQL y phpMyAdmin quedaron activos; se confirmó login ADMIN real, 11/6/3 registros, logout invalidando la sesión, panel anónimo redirigido, API anónima HTTP 401, escritura sin CSRF HTTP 403, páginas login/registro HTTP 200 y cookie `HttpOnly; SameSite=Lax`. La primera petición manual de escritura conservó el header CSRF por el cliente PowerShell y devolvió 400 de validación; se repitió quitando el header y dio 403, sin alterar datos.
+- **Seguridad Git antes del commit:** `.env` está ignorado y no rastreado; `.env.example` solo contiene marcadores/valores vacíos. Se escanearon 85 archivos del árbol y 137 objetos Git alcanzables para claves privadas, tokens, contraseñas históricas y el secreto ADMIN local: cero coincidencias. `git fsck --full --no-reflogs --unreachable` informó cero objetos inalcanzables; `main` y `origin/main` aún apuntan al commit previo hasta crear la publicación.
+- **Pendiente al registrar esta nota:** crear el commit descriptivo, hacer push normal a `main` y confirmar igualdad local/remota. No se hizo revisión visual manual. Mockito mantiene avisos no bloqueantes de carga dinámica del agente en JDK futuros.
 
 ## Commits por fase
 

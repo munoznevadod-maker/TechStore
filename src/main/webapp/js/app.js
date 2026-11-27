@@ -8,6 +8,8 @@ const currencyFormatter = new Intl.NumberFormat('es-ES', { style: 'currency', cu
 const dateFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 let productSearchSequence = 0;
 const state = {
+    user: null,
+    csrfToken: '',
     products: [],
     filteredProducts: [],
     categories: [],
@@ -50,9 +52,13 @@ async function request(endpoint, options = {}) {
     if (options.body) {
         headers.set('Content-Type', 'application/json; charset=UTF-8');
     }
+    const method = (options.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && state.csrfToken) {
+        headers.set('X-CSRF-Token', state.csrfToken);
+    }
     let response;
     try {
-        response = await fetch(`${apiBase}/${endpoint}`, { ...options, headers });
+        response = await fetch(`${apiBase}/${endpoint}`, { ...options, headers, credentials: 'same-origin' });
     } catch (error) {
         throw new Error('No se pudo conectar con la API. Comprueba que el servidor y la base de datos estén disponibles.');
     }
@@ -67,6 +73,7 @@ async function request(endpoint, options = {}) {
         }
     }
     if (!response.ok) {
+        if (response.status === 401) window.location.replace(`${contextPath}/login.html`);
         throw new Error(body?.error || `La solicitud no se completó (HTTP ${response.status}).`);
     }
     return body;
@@ -105,14 +112,16 @@ function setConnectionStatus(status, label) {
 }
 
 async function loadData({ notify = true } = {}) {
-    state.loading = { products: true, categories: true, suppliers: true };
+    const admin = state.user?.rol === 'ADMIN';
+    state.loading = { products: true, categories: true, suppliers: admin };
     state.errors = { products: null, categories: null, suppliers: null };
+    if (!admin) state.suppliers = [];
     renderAll();
     const resources = [
         ['products', 'productos'],
-        ['categories', 'categorias'],
-        ['suppliers', 'proveedores']
+        ['categories', 'categorias']
     ];
+    if (admin) resources.push(['suppliers', 'proveedores']);
     const results = await Promise.allSettled(resources.map(([, endpoint]) => request(endpoint)));
     const failures = [];
     results.forEach((result, index) => {
@@ -147,6 +156,9 @@ function setPage(pageName) {
         proveedores: 'Proveedores', inventario: 'Inventario'
     };
     if (!pageNames[pageName]) return;
+    if (state.user?.rol !== 'ADMIN' && ['categorias', 'proveedores'].includes(pageName)) {
+        pageName = 'productos';
+    }
     document.querySelectorAll('[data-page]').forEach(page => {
         const active = page.dataset.page === pageName;
         page.classList.toggle('is-visible', active);
@@ -232,11 +244,14 @@ function renderProducts() {
     }
     grid.innerHTML = state.filteredProducts.map(product => {
         const stock = availability(product.stock);
+        const actions = state.user?.rol === 'ADMIN'
+            ? `<div class="product-card-actions"><button class="small-action" type="button" data-edit-product="${product.id}">Editar</button><button class="small-action danger" type="button" data-delete-product="${product.id}">Eliminar</button></div>`
+            : '';
         return `<article class="product-card">
             <div class="product-visual"><img src="${productImage(product)}" alt="${escapeHtml(productAlt(product))}" loading="lazy"><span class="product-code">${escapeHtml(product.codigo)}</span></div>
             <div class="product-card-content"><span class="product-category-label">${escapeHtml(categoryName(product.categoriaId))}</span><h3 title="${escapeHtml(product.nombre)}">${escapeHtml(product.nombre)}</h3><p class="product-description">${escapeHtml(product.descripcion || 'Sin descripción disponible.')}</p>
                 <div class="product-meta"><strong class="product-price">${formatPrice(product.precio)}</strong><span class="product-stock">${product.stock === 0 ? 'Agotado' : `${product.stock} uds. · ${stock.text}`}</span></div>
-                <div class="product-card-actions"><button class="small-action" type="button" data-edit-product="${product.id}">Editar</button><button class="small-action danger" type="button" data-delete-product="${product.id}">Eliminar</button></div>
+                ${actions}
             </div>
         </article>`;
     }).join('');
@@ -268,7 +283,10 @@ function renderCategories() {
     }
     grid.innerHTML = state.categories.map(category => {
         const total = state.products.filter(product => product.categoriaId === category.id).length;
-        return `<article class="category-card"><div class="category-card-top"><span class="category-icon" aria-hidden="true">${categorySymbol(category.nombre)}</span><div class="card-actions"><button class="icon-button" type="button" data-edit-category="${category.id}" aria-label="Editar ${escapeHtml(category.nombre)}">✎</button><button class="icon-button danger" type="button" data-delete-category="${category.id}" aria-label="Eliminar ${escapeHtml(category.nombre)}">×</button></div></div><h2>${escapeHtml(category.nombre)}</h2><p>${escapeHtml(category.descripcion || 'Sin descripción.')}</p><span class="category-product-count">${total} ${total === 1 ? 'producto' : 'productos'}</span></article>`;
+        const actions = state.user?.rol === 'ADMIN'
+            ? `<div class="card-actions"><button class="icon-button" type="button" data-edit-category="${category.id}" aria-label="Editar ${escapeHtml(category.nombre)}">✎</button><button class="icon-button danger" type="button" data-delete-category="${category.id}" aria-label="Eliminar ${escapeHtml(category.nombre)}">×</button></div>`
+            : '';
+        return `<article class="category-card"><div class="category-card-top"><span class="category-icon" aria-hidden="true">${categorySymbol(category.nombre)}</span>${actions}</div><h2>${escapeHtml(category.nombre)}</h2><p>${escapeHtml(category.descripcion || 'Sin descripción.')}</p><span class="category-product-count">${total} ${total === 1 ? 'producto' : 'productos'}</span></article>`;
     }).join('');
 }
 
@@ -313,7 +331,10 @@ function renderInventory() {
     }
     body.innerHTML = products.map(product => {
         const stock = availability(product.stock);
-        return `<tr><td><div class="table-product"><img src="${productImage(product)}" alt="" loading="lazy"><div><strong>${escapeHtml(product.nombre)}</strong><small>${escapeHtml(product.codigo)}</small></div></div></td><td>${escapeHtml(categoryName(product.categoriaId))}</td><td>${formatPrice(product.precio)}</td><td><span class="availability ${stock.className}"><i class="status-dot ${stock.className === 'is-ok' ? 'status-ok' : stock.className === 'is-low' ? 'status-low' : 'status-out'}"></i>${stock.text}</span></td><td>${product.stock}</td><td><form class="stock-form" data-stock-form="${product.id}" aria-label="Actualizar stock de ${escapeHtml(product.nombre)}"><label class="visually-hidden" for="stock-${product.id}">Nuevo stock de ${escapeHtml(product.nombre)}</label><input class="stock-input" id="stock-${product.id}" name="stock" type="number" min="0" max="2147483647" step="1" required value="${product.stock}"><button class="stock-save" type="submit">Actualizar</button></form></td></tr>`;
+        const stockControl = state.user?.rol === 'ADMIN'
+            ? `<form class="stock-form" data-stock-form="${product.id}" aria-label="Actualizar stock de ${escapeHtml(product.nombre)}"><label class="visually-hidden" for="stock-${product.id}">Nuevo stock de ${escapeHtml(product.nombre)}</label><input class="stock-input" id="stock-${product.id}" name="stock" type="number" min="0" max="2147483647" step="1" required value="${product.stock}"><button class="stock-save" type="submit">Actualizar</button></form>`
+            : '<span class="read-only-stock">Consulta</span>';
+        return `<tr><td><div class="table-product"><img src="${productImage(product)}" alt="" loading="lazy"><div><strong>${escapeHtml(product.nombre)}</strong><small>${escapeHtml(product.codigo)}</small></div></div></td><td>${escapeHtml(categoryName(product.categoriaId))}</td><td>${formatPrice(product.precio)}</td><td><span class="availability ${stock.className}"><i class="status-dot ${stock.className === 'is-ok' ? 'status-ok' : stock.className === 'is-low' ? 'status-low' : 'status-out'}"></i>${stock.text}</span></td><td>${product.stock}</td><td>${stockControl}</td></tr>`;
     }).join('');
 }
 
@@ -546,6 +567,20 @@ async function updateStock(event) {
 }
 
 function handleClick(event) {
+    if (!event.target.closest('.profile-menu')) {
+        document.getElementById('profile-dropdown').hidden = true;
+        document.getElementById('profile-trigger').setAttribute('aria-expanded', 'false');
+    }
+    if (event.target.closest('#profile-trigger')) {
+        const dropdown = document.getElementById('profile-dropdown');
+        dropdown.hidden = !dropdown.hidden;
+        document.getElementById('profile-trigger').setAttribute('aria-expanded', String(!dropdown.hidden));
+        return;
+    }
+    if (event.target.closest('#logout-button')) {
+        cerrarSesion();
+        return;
+    }
     const nav = event.target.closest('[data-page-link], [data-nav-link], [data-open-page]');
     if (nav) {
         if (nav.matches('a')) event.preventDefault();
@@ -590,9 +625,44 @@ function handleClick(event) {
     }
 }
 
-function initialize() {
+function configurarPerfil() {
+    const user = state.user;
+    const nombreCompleto = `${user.nombre} ${user.apellidos}`.trim();
+    const initials = `${user.nombre.charAt(0)}${user.apellidos.charAt(0)}`.toLocaleUpperCase('es');
+    document.getElementById('profile-name').textContent = user.nombre;
+    document.getElementById('profile-role').textContent = user.rol;
+    document.getElementById('profile-avatar').textContent = initials;
+    document.getElementById('profile-full-name').textContent = nombreCompleto;
+    document.getElementById('profile-email').textContent = user.email;
+}
+
+async function cerrarSesion() {
+    const button = document.getElementById('logout-button');
+    button.disabled = true;
+    try {
+        await request('auth/logout', { method: 'POST' });
+        window.location.replace(`${contextPath}/login.html`);
+    } catch (error) {
+        showToast(error.message, 'error');
+        button.disabled = false;
+    }
+}
+
+async function initialize() {
     document.getElementById('today-label').textContent = dateFormatter.format(new Date());
     document.getElementById('current-year').textContent = new Date().getFullYear();
+    let session;
+    try {
+        session = await request('auth/session');
+    } catch (error) {
+        window.location.replace(`${contextPath}/login.html`);
+        return;
+    }
+    state.user = session.usuario;
+    state.csrfToken = session.csrfToken;
+    const admin = state.user.rol === 'ADMIN';
+    document.querySelectorAll('[data-admin-only]').forEach(element => { element.hidden = !admin; });
+    configurarPerfil();
     document.addEventListener('click', handleClick);
     document.getElementById('product-form').addEventListener('submit', saveProduct);
     document.getElementById('category-form').addEventListener('submit', saveCategory);
@@ -610,7 +680,7 @@ function initialize() {
     });
     const initialPage = window.location.hash.slice(1);
     setPage(document.querySelector(`[data-page="${initialPage}"]`) ? initialPage : 'inicio');
-    loadData();
+    await loadData();
 }
 
 initialize();

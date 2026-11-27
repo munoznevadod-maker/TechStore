@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <title>Iniciar sesión | TechStore</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="js/auth.js" defer></script>
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-card" aria-labelledby="auth-title">
+        <a class="auth-brand" href="login.html" aria-label="TechStore">
+            <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M22.8 3 8.5 22h9.2L16.3 37 31.5 17h-9.4L22.8 3Z"/></svg></span>
+            <span class="brand-name">tech<span>store</span><small>TECNOLOGÍA A TU ALCANCE</small></span>
+        </a>
+        <span class="eyebrow">ACCESO SEGURO</span>
+        <h1 id="auth-title">Qué bueno verte.</h1>
+        <p class="auth-intro">Inicia sesión para continuar a tu espacio TechStore.</p>
+        <div class="form-message" id="form-message" role="alert" aria-live="assertive" hidden></div>
+        <form id="login-form" class="auth-form">
+            <label class="auth-field"><span>Correo electrónico</span><input name="email" type="email" maxlength="160" autocomplete="email" required autofocus placeholder="tu@correo.com"></label>
+            <label class="auth-field"><span>Contraseña</span>
+                <span class="password-control"><input name="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar contraseña">Mostrar</button></span>
+            </label>
+            <button class="auth-submit" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">¿Aún no tienes cuenta? <a href="register.html">Crear una cuenta</a></p>
+        <p class="auth-footnote"><span aria-hidden="true">◇</span> Tus datos se transmiten de forma segura.</p>
+    </section>
+    <div class="auth-decoration" aria-hidden="true"><div class="decoration-ring ring-one"></div><div class="decoration-ring ring-two"></div><span>TS</span></div>
+</main>
+</body>
+</html>

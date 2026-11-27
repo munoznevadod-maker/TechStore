@@ -11,6 +11,12 @@ services:
       DB_URL: "jdbc:mysql://db:3306/${MYSQL_DATABASE:-techstore}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci"
       DB_USER: "${MYSQL_USER:-techstore}"
       DB_PASSWORD: "${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en el archivo .env}"
+      ADMIN_NOMBRE: "${ADMIN_NOMBRE:-}"
+      ADMIN_APELLIDOS: "${ADMIN_APELLIDOS:-}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-false}"
     ports:
       - "${APP_PORT:-8080}:8080"
     networks:
